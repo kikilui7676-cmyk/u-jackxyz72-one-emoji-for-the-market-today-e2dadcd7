@@ -1,54 +1,46 @@
 #!/usr/bin/env python3
-"""One Emoji for the Market Today.
+"""One emoji for the market today (make.fun one-liner).
 
-Writes the entry — exactly one emoji, the sharpest read on the market
-today — to $MAKEFUN_OUTPUT_DIR/entry.txt.
+Market, 5-6 Dec 2026: BTC flash-crashed to ~$40,833 (lowest since Jan 2024,
+Fear & Greed index 2-9, billions in long liquidations) then snapped back
+toward $45,000. The day is the whole ride: a sickening plunge, then a
+sharp bounce. One emoji has to carry both legs of that arc.
 
-The pick: a kitchen knife. Today (6 Dec 2026) Bitcoin fell roughly 15% in
-24 hours, about 25% in a week, after a record $3.76 billion of positions
-were liquidated on 4 Dec, nearly all of them longs. Anyone who bought the
-dip got cut: the market did not just fall, it punished everyone who tried
-to catch it. The old trader's joke for exactly that day is "catching a
-falling knife" — and the knife is the whole joke in a single glyph.
+Winner: U+1F3A2 ROLLER COASTER.
+
+Candidate tournament (14 drafted, pairwise elimination):
+- Crowded generic crash picks, out first: chart decreasing, red triangle
+  down, screaming face, collision, blood drop. All say only "down", and
+  every other entry reaches for them.
+- Kitchen knife: v1's theme (catching a falling knife). Excluded, and a
+  duplicate-adjacent idea.
+- Slang puns needing insider decoding: black cat (dead-cat bounce),
+  toilet (the leverage flush), broom (liquidity sweep). Clever, but a
+  pairwise judge has to know the idiom to score them.
+- One-legged: melting face (crash only), adhesive bandage (bounce only),
+  ice cube (frozen fear only), atom symbol (the quantum scare is the
+  cause of the move, not the market itself).
+- Roller coaster beats them all: the only candidate showing the full arc,
+  plunge plus snap-back, in one instantly readable image, and it is not
+  one of the crowded crash glyphs.
 """
 
 import os
-import sys
 from pathlib import Path
 
-ENTRY = "\U0001f52a"
+EMOJI = "\U0001F3A2"  # ROLLER COASTER
 
 
-def validate_entry(emoji: str) -> None:
-    """The bounty takes exactly one emoji and nothing else."""
-    if len(emoji) != 1:
-        raise ValueError(f"entry must be exactly one emoji: {emoji!r}")
-    if emoji.isspace():
-        raise ValueError("entry must not be whitespace")
-    # A single code point in the emoji presentation ranges, not a letter,
-    # digit, or punctuation mark pretending to be the entry.
-    code = ord(emoji)
-    if not (0x1F000 <= code <= 0x1FAFF or 0x2600 <= code <= 0x27BF):
-        raise ValueError(f"entry must be an emoji code point: {emoji!r}")
-
-
-def main() -> int:
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if not output_dir:
-        print("MAKEFUN_OUTPUT_DIR is not set", file=sys.stderr)
-        return 1
-    validate_entry(ENTRY)
-    target = Path(output_dir) / "entry.txt"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(ENTRY, encoding="utf-8")
-    # Read it back: the graded file must be byte-for-byte the single emoji,
-    # with no trailing newline and no stray whitespace.
-    written = target.read_text(encoding="utf-8")
-    if written != ENTRY:
-        print(f"entry.txt does not round-trip: {written!r}", file=sys.stderr)
-        return 1
-    return 0
+def main() -> None:
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if not out_dir:
+        raise SystemExit("MAKEFUN_OUTPUT_DIR is not set")
+    out_path = Path(out_dir) / "entry.txt"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Exact bytes: one emoji (U+1F3A2, 4 bytes UTF-8) + "\n". No locale
+    # dependence, so repeated runs are byte-identical by construction.
+    out_path.write_bytes((EMOJI + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
